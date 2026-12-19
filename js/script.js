@@ -1,23 +1,32 @@
-
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Phone Number Masking
+    // 1. Navbar Scroll Transition (Desktop)
+    const navbar = document.getElementById('navbar');
+    const handleScroll = () => {
+        if (!navbar) return;
+        navbar.classList.toggle('scrolled', window.innerWidth > 930 && window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+    handleScroll();
+
+    // 2. Phone Number Masking
     const phoneInput = document.getElementById('phone-number');
     if (phoneInput) {
         phoneInput.addEventListener('input', (e) => {
             let input = e.target.value.replace(/\D/g, '');
-            let size = input.length;
-            if (size > 0) { input = "(" + input; }
-            if (size > 3) { input = input.slice(0, 4) + ") " + input.slice(4); }
-            if (size > 6) { input = input.slice(0, 9) + "-" + input.slice(9, 13); }
+            const size = input.length;
+            if (size > 0) input = '(' + input;
+            if (size > 3) input = input.slice(0, 4) + ') ' + input.slice(4);
+            if (size > 6) input = input.slice(0, 9) + '-' + input.slice(9, 13);
             e.target.value = input;
         });
     }
 
-    // 2. Copyright Year
+    // 3. Copyright Year
     const yearSpan = document.getElementById('current-year');
     if (yearSpan) yearSpan.textContent = new Date().getFullYear();
 
-    // 3. Mobile Menu Logic
+    // 4. Mobile Menu & Dropdown Logic
     const menuToggle = document.querySelector('.menu-toggle');
     const navLinks = document.querySelector('.page-links');
     const bars = document.querySelectorAll('.bar');
@@ -25,364 +34,479 @@ document.addEventListener('DOMContentLoaded', () => {
     const servicesList = document.querySelector('.services');
     const serviceBtn = document.querySelector('.service-btn');
 
-    function closeMenu() {
+    const closeMenu = () => {
+        if (!navLinks) return;
         navLinks.classList.remove('active');
         if (backdrop) backdrop.classList.remove('active');
-        bars.forEach(bar => {
-            bar.classList.remove('rotate-down', 'fade-out', 'rotate-up');
-        });
-    }
+        if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+        bars.forEach(bar => bar.classList.remove('rotate-down', 'fade-out', 'rotate-up'));
+    };
 
-    const navItems = document.querySelectorAll('.nav-link');
-    navItems.forEach(link => {
-        link.addEventListener('click', (e) => {
-            const isServicesButton = link.classList.contains('service-btn');
-            const isMobile = window.innerWidth <= 900;
-            if (isMobile && isServicesButton) return;
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth <= 930 && link.classList.contains('service-btn')) return;
             closeMenu();
         });
     });
 
-    if (menuToggle) {
+    if (menuToggle && navLinks) {
         menuToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            if (backdrop) backdrop.classList.toggle('active');
-            bars[0].classList.toggle('rotate-down');
-            bars[1].classList.toggle('fade-out');
-            bars[2].classList.toggle('rotate-up');
+            const isOpen = navLinks.classList.toggle('active');
+            if (backdrop) backdrop.classList.toggle('active', isOpen);
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+            bars[0].classList.toggle('rotate-down', isOpen);
+            bars[1].classList.toggle('fade-out', isOpen);
+            bars[2].classList.toggle('rotate-up', isOpen);
         });
     }
 
     if (backdrop) backdrop.addEventListener('click', closeMenu);
 
-    // 4. FAQ Logic
-    const faqItems = document.querySelectorAll('.faq-item');
-    faqItems.forEach(item => {
-        const question = item.querySelector('.faq-question');
-        question.addEventListener('click', () => {
-            faqItems.forEach(otherItem => {
-                if (otherItem !== item) otherItem.classList.remove('active');
-            });
-            item.classList.toggle('active');
-        });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
     });
 
-    // 5. Handle Services Dropdown on Mobile
-    if (serviceBtn) {
+    if (serviceBtn && servicesList) {
         serviceBtn.addEventListener('click', (e) => {
-            if (window.innerWidth <= 900) {
+            if (window.innerWidth <= 930) {
                 e.preventDefault();
                 e.stopPropagation();
-                servicesList.classList.toggle('show');
-                serviceBtn.classList.toggle('arrow-rotate');
+                const isExpanded = servicesList.classList.toggle('show');
+                serviceBtn.setAttribute('aria-expanded', String(isExpanded));
             }
         });
     }
 
-    // --- STEP 6: Form Submission Logic ---
+    // 5. Formspree Submission
     const estimateForm = document.getElementById('estimate-request-form');
-
     if (estimateForm) {
         estimateForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
             const submitBtn = estimateForm.querySelector('.submit-btn');
             const originalBtnText = submitBtn.textContent;
-            
-            // UI Feedback
-            submitBtn.textContent = "Sending...";
+
+            submitBtn.textContent = 'Sending...';
             submitBtn.disabled = true;
 
-            const formData = new FormData(estimateForm);
-            
             try {
-                // REPLACE "YOUR_FORM_ID" with your actual Formspree ID
-                const response = await fetch("https://formspree.io/f/xlgwnngl", {
-                    method: "POST",
-                    body: formData,
-                    headers: { 'Accept': 'application/json' }
+                const response = await fetch('https://formspree.io/f/xlgwnngl', {
+                    method: 'POST',
+                    body: new FormData(estimateForm),
+                    headers: { Accept: 'application/json' }
                 });
 
                 if (response.ok) {
-                    // Success: Replace the form with a nice confirmation message
                     estimateForm.innerHTML = `
-                        <div style="text-align: center; padding: 40px 20px; border: 2px solid #32a852; border-radius: 20px; background: #000;">
-                            <h2 style="color: #32a852; font-family: 'paladins-outline'; font-size: 28px; margin-bottom: 15px;">Request Received!</h2>
-                            <p style="color: #fff; font-size: 18px; line-height: 1.5;">Thanks for reaching out! We'll look over your details and get back to you with an estimate shortly.</p>
+                        <div style="text-align: center; padding: 40px 20px; border: 2px solid #32a852; border-radius: 12px; background: #0e110f;">
+                            <h3 style="color: #32a852; font-family: 'paladins-outline', sans-serif; font-size: 28px; margin-bottom: 12px;">Request Received!</h3>
+                            <p style="color: #e9e9e9; font-size: 18px; line-height: 1.5;">Thanks for reaching out! We'll review your yard details and get back to you with an estimate shortly.</p>
                         </div>
                     `;
                 } else {
                     throw new Error('Submission failed');
                 }
             } catch (error) {
-                alert("Something went wrong. Please try calling us at (208) 710-6228.");
+                alert('Something went wrong. Please try calling us at (208) 710-6228.');
                 submitBtn.textContent = originalBtnText;
                 submitBtn.disabled = false;
             }
         });
     }
-}); // This marks the end of the DOMContentLoaded listener
+
+    // 6. Scroll Reveal Animation
+    document.documentElement.classList.add('js-ready');
+    const revealElements = document.querySelectorAll('.reveal-on-scroll');
+
+    if ('IntersectionObserver' in window && revealElements.length > 0) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.25,
+            rootMargin: '0px 0px -60px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+    } else {
+        revealElements.forEach(el => el.classList.add('is-visible'));
+    }
+
+    // 7. Continuous Infinite Sliding Reviews Carousel & "Read More" Toggle
+    const reviewsTrack = document.getElementById('reviews-track');
+    const prevReviewBtn = document.querySelector('.reviews-prev');
+    const nextReviewBtn = document.querySelector('.reviews-next');
+
+    if (reviewsTrack) {
+        const originalItems = Array.from(reviewsTrack.querySelectorAll('.review-item'));
+        const totalReal = originalItems.length;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (totalReal > 0) {
+            const cloneCount = 3;
+            let currentIndex = cloneCount;
+            let isTransitioning = false;
+
+            const headClones = originalItems.slice(-cloneCount).map(item => {
+                const clone = item.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                return clone;
+            });
+            const tailClones = originalItems.slice(0, cloneCount).map(item => {
+                const clone = item.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                return clone;
+            });
+
+            headClones.reverse().forEach(clone => reviewsTrack.insertBefore(clone, reviewsTrack.firstChild));
+            tailClones.forEach(clone => reviewsTrack.appendChild(clone));
+
+            const allItems = Array.from(reviewsTrack.querySelectorAll('.review-item'));
+
+            const getStepWidth = () => {
+                const trackStyles = window.getComputedStyle(reviewsTrack);
+                const gap = parseFloat(trackStyles.columnGap || trackStyles.gap) || 0;
+                return allItems[0].getBoundingClientRect().width + gap;
+            };
+
+            const setPosition = (animate = true) => {
+                const shouldAnimate = animate && !prefersReducedMotion;
+                reviewsTrack.style.transition = shouldAnimate
+                    ? 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
+                    : 'none';
+                reviewsTrack.style.transform = `translateX(-${currentIndex * getStepWidth()}px)`;
+            };
+
+            const normalizeIndex = () => {
+                isTransitioning = false;
+                if (currentIndex >= totalReal + cloneCount) {
+                    currentIndex -= totalReal;
+                    setPosition(false);
+                } else if (currentIndex < cloneCount) {
+                    currentIndex += totalReal;
+                    setPosition(false);
+                }
+            };
+
+            setPosition(false);
+
+            const slideBy = (delta) => {
+                if (isTransitioning) return;
+                currentIndex += delta;
+                if (prefersReducedMotion) {
+                    setPosition(false);
+                    normalizeIndex();
+                } else {
+                    isTransitioning = true;
+                    setPosition(true);
+                }
+            };
+
+            if (prevReviewBtn && nextReviewBtn) {
+                nextReviewBtn.addEventListener('click', () => slideBy(1));
+                prevReviewBtn.addEventListener('click', () => slideBy(-1));
+            }
+
+            reviewsTrack.addEventListener('transitionend', (e) => {
+                if (e.target !== reviewsTrack) return;
+                normalizeIndex();
+            });
+
+            window.addEventListener('resize', () => {
+                isTransitioning = false;
+                setPosition(false);
+            });
+        }
+
+        // Event delegation so "Read more" also works on cloned boundary cards
+        reviewsTrack.addEventListener('click', (e) => {
+            const btn = e.target.closest('.read-more-btn');
+            if (!btn) return;
+            const textEl = btn.previousElementSibling;
+            if (!textEl || !textEl.dataset.fullText) return;
+
+            if (!textEl.dataset.shortText) {
+                textEl.dataset.shortText = textEl.textContent.trim();
+            }
+
+            const isExpanded = btn.dataset.expanded === 'true';
+            textEl.textContent = isExpanded ? textEl.dataset.shortText : textEl.dataset.fullText.trim();
+            btn.textContent = isExpanded ? 'Read more' : 'Show less';
+            btn.dataset.expanded = String(!isExpanded);
+        });
+    }
+
+    // 8. FAQ Accordion & Fertilizing Pricing Slider
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+        const btn = item.querySelector('.faq-question');
+        if (!btn) return;
+
+        btn.addEventListener('click', () => {
+            const isOpen = item.classList.contains('is-open');
+
+            faqItems.forEach(other => {
+                other.classList.remove('is-open');
+                const otherBtn = other.querySelector('.faq-question');
+                if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+            });
+
+            if (!isOpen) {
+                item.classList.add('is-open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+
+    const fertSlider = document.getElementById('fert-sqft-slider');
+    const fertSqftDisplay = document.getElementById('fert-sqft-display');
+    const fertPriceDisplay = document.getElementById('fert-price-display');
+
+    if (fertSlider && fertSqftDisplay && fertPriceDisplay) {
+        const calculateFertPrice = (sqft) => {
+            if (sqft <= 7500) return 65;
+
+            let price = 65;
+            if (sqft <= 15000) {
+                price += ((sqft - 7500) / 1000) * 10;
+            } else if (sqft <= 30000) {
+                price += (7500 / 1000) * 10 + ((sqft - 15000) / 1000) * 8;
+            } else {
+                price += (7500 / 1000) * 10 + (15000 / 1000) * 8 + ((sqft - 30000) / 1000) * 5;
+            }
+            return Math.round(price);
+        };
+
+        const updateFertCalculator = () => {
+            const sqft = parseInt(fertSlider.value, 10);
+            const price = calculateFertPrice(sqft);
+            const percent = ((sqft - fertSlider.min) / (fertSlider.max - fertSlider.min)) * 100;
+
+            fertSqftDisplay.textContent = sqft >= 43560
+                ? '43,560 sq. ft. (1 Acre)'
+                : `${sqft.toLocaleString()} sq. ft.`;
+            fertPriceDisplay.textContent = `$${price}`;
+            fertSlider.style.background = `linear-gradient(to right, #32a852 0%, #32a852 ${percent}%, #2e312f ${percent}%, #2e312f 100%)`;
+        };
+
+        fertSlider.addEventListener('input', updateFertCalculator);
+        updateFertCalculator();
+    }
+
+        // 9. Video-Preview Service Cards (Hover on Desktop, Scroll-Into-View on Mobile)
+    const videoCards = document.querySelectorAll('.video-preview-card');
+    if (videoCards.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const FADE_DURATION_MS = 450; // matches your CSS transition (0.45s)
+
+        const playCardVideo = (card) => {
+            const video = card.querySelector('.service-card-video');
+            if (!video) return;
+
+            card.dataset.shouldPlay = 'true';
+
+            if (!video.src && video.dataset.src) {
+                video.src = video.dataset.src;
+                video.load();
+            }
+
+            // Attach the smooth loop listener once per video
+            if (!video.dataset.loopBound) {
+                video.dataset.loopBound = 'true';
+
+                video.addEventListener('timeupdate', () => {
+                    if (
+                        video.duration &&
+                        video.duration - video.currentTime <= 0.5 &&
+                        card.classList.contains('is-playing')
+                    ) {
+                        card.classList.remove('is-playing'); // Smooth fade out to photo
+                    }
+                });
+
+                video.addEventListener('ended', () => {
+                    if (card.dataset.shouldPlay !== 'true') return;
+                    setTimeout(() => {
+                        if (card.dataset.shouldPlay !== 'true') return;
+                        video.currentTime = 0;
+                        video.play()
+                            .then(() => card.classList.add('is-playing'))
+                            .catch(() => {});
+                    }, FADE_DURATION_MS);
+                });
+            }
+
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => card.classList.add('is-playing'))
+                    .catch(() => {});
+            }
+        };
+
+        const stopCardVideo = (card) => {
+            const video = card.querySelector('.service-card-video');
+            card.dataset.shouldPlay = 'false';
+            card.classList.remove('is-playing');
+            if (!video) return;
+            video.pause();
+            video.currentTime = 0;
+        };
+
+        const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+        if (!isTouchDevice) {
+            // Desktop: play on hover
+            videoCards.forEach(card => {
+                card.addEventListener('mouseenter', () => playCardVideo(card));
+                card.addEventListener('mouseleave', () => stopCardVideo(card));
+            });
+        } else if ('IntersectionObserver' in window) {
+            // Mobile: play when card is centered in viewport (YouTube-style)
+            const videoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        videoCards.forEach(other => {
+                            if (other !== entry.target) stopCardVideo(other);
+                        });
+                        playCardVideo(entry.target);
+                    } else {
+                        stopCardVideo(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.65
+            });
+
+            videoCards.forEach(card => videoObserver.observe(card));
+        }
+    }
+
+        // 10. Gallery Lightbox
+    const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+    const lightbox = document.getElementById('gallery-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    if (galleryItems.length > 0 && lightbox && lightboxImg && lightboxCaption) {
+        let activeIndex = 0;
+
+        const showPhoto = (index) => {
+            activeIndex = (index + galleryItems.length) % galleryItems.length;
+            const item = galleryItems[activeIndex];
+            const img = item.querySelector('img');
+            const caption = item.querySelector('.gallery-caption');
+
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            lightboxCaption.textContent = caption ? caption.textContent : img.alt;
+        };
+
+        const openLightbox = (index) => {
+            showPhoto(index);
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeLightbox = () => {
+            lightbox.hidden = true;
+            document.body.style.overflow = '';
+        };
+
+        galleryItems.forEach((item, index) => {
+            item.addEventListener('click', () => openLightbox(index));
+        });
+
+        lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+        lightbox.querySelector('.lightbox-prev').addEventListener('click', () => showPhoto(activeIndex - 1));
+        lightbox.querySelector('.lightbox-next').addEventListener('click', () => showPhoto(activeIndex + 1));
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.hidden) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') showPhoto(activeIndex - 1);
+            if (e.key === 'ArrowRight') showPhoto(activeIndex + 1);
+        });
+    }
+
+
+        // 11. Parallax CTA Background
+    const parallaxSections = document.querySelectorAll('.parallax-cta-section');
+    if (parallaxSections.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let ticking = false;
+
+        const updateParallax = () => {
+            const viewHeight = window.innerHeight;
+            parallaxSections.forEach(section => {
+                const bg = section.querySelector('.parallax-bg-wrap');
+                if (!bg) return;
+
+                const rect = section.getBoundingClientRect();
+                if (rect.bottom < 0 || rect.top > viewHeight) return;
+
+                // Progress from -1 (entering bottom) to +1 (leaving top)
+                const progress = ((viewHeight - rect.top) / (viewHeight + rect.height)) * 2 - 1;
+                const offset = progress * 20; // Adjust 12 up/down for stronger/subtler depth
+                bg.style.transform = `translate3d(0, ${offset}%, 0)`;
+            });
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateParallax);
+                ticking = true;
+            }
+        }, { passive: true });
+
+        updateParallax();
+    }
+
+
+        // 12. Before & After Comparison Sliders
+    document.querySelectorAll('.ba-slider-container').forEach(container => {
+        const range = container.querySelector('.ba-range');
+        if (!range) return;
+
+        const updatePosition = () => {
+            container.style.setProperty('--position', `${range.value}%`);
+        };
+
+        range.addEventListener('input', updatePosition);
+        updatePosition();
+    });
 
 
 
 
-//     document.addEventListener('DOMContentLoaded', () => {
-//     // 1. Phone Number Masking
-//     const phoneInput = document.getElementById('phone-number');
-//     if (phoneInput) {
-//         phoneInput.addEventListener('input', (e) => {
-//             let input = e.target.value.replace(/\D/g, '');
-//             let size = input.length;
-//             if (size > 0) { input = "(" + input; }
-//             if (size > 3) { input = input.slice(0, 4) + ") " + input.slice(4); }
-//             if (size > 6) { input = input.slice(0, 9) + "-" + input.slice(9, 13); }
-//             e.target.value = input;
-//         });
-//     }
+});
 
-//     // 2. Copyright Year
-//     const yearSpan = document.getElementById('current-year');
-//     if (yearSpan) yearSpan.textContent = new Date().getFullYear();
 
-//     // 3. Mobile Menu Logic
-//     const menuToggle = document.querySelector('.menu-toggle');
-//     const navLinks = document.querySelector('.page-links');
-//     const bars = document.querySelectorAll('.bar');
-//     const backdrop = document.querySelector('.menu-backdrop');
-//     const servicesList = document.querySelector('.services');
-//     const serviceBtn = document.querySelector('.service-btn'); // Defined it here!
+document.querySelectorAll('[data-lt-tabs]').forEach((wrap) => {
+    const buttons = wrap.querySelectorAll('.lt-tab-btn');
+    const panels = wrap.querySelectorAll('.lt-tab-panel');
 
-//     function closeMenu() {
-//         navLinks.classList.remove('active');
-//         if (backdrop) backdrop.classList.remove('active');
-//         bars.forEach(bar => {
-//             bar.classList.remove('rotate-down', 'fade-out', 'rotate-up');
-//         });
-//     }
-
-//     // NEW CODE
-
-//     // Close menu when a nav link is clicked (excluding the services dropdown toggle)
-// const navItems = document.querySelectorAll('.nav-link');
-
-// navItems.forEach(link => {
-//     link.addEventListener('click', (e) => {
-//         // We want the menu to close for everything EXCEPT the 'Services' toggle on mobile
-//         const isServicesButton = link.classList.contains('service-btn');
-//         const isMobile = window.innerWidth <= 900;
-
-//         if (isMobile && isServicesButton) {
-//             // Do nothing, let the dropdown logic handle it
-//             return;
-//         }
-
-//         // For "Home", "Contact", and "Get a Free Estimate", close the menu
-//         closeMenu();
-//     });
-// });
-//     // END NEW CODE
-
-//     if (menuToggle) {
-//         menuToggle.addEventListener('click', () => {
-//             navLinks.classList.toggle('active');
-//             if (backdrop) backdrop.classList.toggle('active');
-//             bars[0].classList.toggle('rotate-down');
-//             bars[1].classList.toggle('fade-out');
-//             bars[2].classList.toggle('rotate-up');
-//         });
-//     }
-
-//     if (backdrop) backdrop.addEventListener('click', closeMenu);
-
-//     // 4. FAQ Logic (The new part)
-//     const faqItems = document.querySelectorAll('.faq-item');
-//     faqItems.forEach(item => {
-//         const question = item.querySelector('.faq-question');
-//         question.addEventListener('click', () => {
-//             // Close others
-//             faqItems.forEach(otherItem => {
-//                 if (otherItem !== item) otherItem.classList.remove('active');
-//             });
-//             // Toggle current
-//             item.classList.toggle('active');
-//         });
-//     });
-
-//     // 5. Handle Services Dropdown on Mobile
-//     if (serviceBtn) {
-//         serviceBtn.addEventListener('click', (e) => {
-//             if (window.innerWidth <= 900) {
-//                 e.preventDefault();
-//                 e.stopPropagation(); // Prevents the click from bubbling up
-//                 servicesList.classList.toggle('show');
-//                 serviceBtn.classList.toggle('arrow-rotate');
-//             }
-//         });
-//     }
-// });
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            buttons.forEach((b) => {
+                const active = b.dataset.tab === target;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-selected', String(active));
+            });
+            panels.forEach((p) => {
+                p.hidden = p.dataset.panel !== target;
+            });
+        });
+    });
+});
 
 
 
 
-
-
-
-
-// const phoneInput = document.getElementById('phone-number');
-
-// phoneInput.addEventListener('input', (e) => {
-//     let input = e.target.value.replace(/\D/g, ''); // Remove all non-digits
-//     let size = input.length;
-
-//     if (size > 0) { input = "(" + input; }
-//     if (size > 3) { input = input.slice(0, 4) + ") " + input.slice(4); }
-//     if (size > 6) { input = input.slice(0, 9) + "-" + input.slice(9, 13); }
-    
-//     e.target.value = input;
-// });
-
-// // Automatically update the copyright year
-// const yearSpan = document.getElementById('current-year');
-// yearSpan.textContent = new Date().getFullYear();
-
-
-// // The Menu
-// // const menuToggle = document.querySelector('.menu-toggle');
-// // const navLinks = document.querySelector('.page-links');
-// // const bars = document.querySelectorAll('.bar');
-
-// // menuToggle.addEventListener('click', () => {
-// //     navLinks.classList.toggle('active');
-    
-// //     // Animate the hamburger into an "X"
-// //     const bars = document.querySelectorAll('.bar');
-// //     bars[0].classList.toggle('rotate-down');
-// //     bars[1].classList.toggle('fade-out');
-// //     bars[2].classList.toggle('rotate-up');
-// // });
-
-// // // Close the menu when any link inside it is clicked
-// // const navItems = document.querySelectorAll('.nav-link');
-
-// // navItems.forEach(link => {
-// //     link.addEventListener('click', () => {
-// //         if (navLinks.classList.contains('active')) {
-// //             navLinks.classList.remove('active');
-            
-// //             // Reset the hamburger bars to white/original state
-// //             bars[0].classList.remove('rotate-down');
-// //             bars[1].classList.remove('fade-out');
-// //             bars[2].classList.remove('rotate-up');
-// //         }
-// //     });
-// // });
-
-
-// // The New Menu
-// const menuToggle = document.querySelector('.menu-toggle');
-// const navLinks = document.querySelector('.page-links');
-// const bars = document.querySelectorAll('.bar');
-// const backdrop = document.querySelector('.menu-backdrop'); // Select the backdrop
-
-// // Function to close the menu
-// function closeMenu() {
-//     navLinks.classList.remove('active');
-//     backdrop.classList.remove('active'); // Hide backdrop
-    
-//     // Reset hamburger icon
-//     bars[0].classList.remove('rotate-down');
-//     bars[1].classList.remove('fade-out');
-//     bars[2].classList.remove('rotate-up');
-// }
-
-// // Function to toggle the menu open/closed
-// function toggleMenu() {
-//     navLinks.classList.toggle('active');
-//     backdrop.classList.toggle('active'); // Toggle backdrop
-    
-//     // Toggle hamburger icon
-//     bars[0].classList.toggle('rotate-down');
-//     bars[1].classList.toggle('fade-out');
-//     bars[2].classList.toggle('rotate-up');
-// }
-
-// // Event Listeners
-// menuToggle.addEventListener('click', toggleMenu);
-// backdrop.addEventListener('click', closeMenu); // Close when clicking outside
-
-// // Close menu when a link is clicked (optional but recommended)
-// // const navItems = document.querySelectorAll('.nav-link');
-// // navItems.forEach(link => {
-// //     link.addEventListener('click', closeMenu);
-// // });
-// // const serviceBtn = document.querySelector('.service-btn');
-// // const servicesList = document.querySelector('.services');
-
-
-// // Close menu when a link is clicked, BUT ignore the Services toggle on mobile
-// // const navItems = document.querySelectorAll('.nav-link');
-
-// // navItems.forEach(link => {
-// //     link.addEventListener('click', (e) => {
-// //         // Check if the clicked link is the Services button AND we are on mobile
-// //         const isServicesToggle = link.classList.contains('service-btn');
-// //         const isMobile = window.innerWidth <= 900;
-
-// //         if (isServicesToggle && isMobile) {
-// //             // Do nothing here! Let the other "serviceBtn" listener handle it
-// //             return; 
-// //         }
-
-// //         // For all other links (Home, About, or the actual Service pages), close the menu
-// //         closeMenu();
-// //     });
-// // });
-
-// const navItems = document.querySelectorAll('.nav-link');
-// const servicesList = document.querySelector('.services');
-
-// navItems.forEach(link => {
-//     link.addEventListener('click', (e) => {
-//         const isServicesButton = link.classList.contains('service-btn');
-//         const isMobile = window.innerWidth <= 900;
-
-//         if (isMobile && isServicesButton) {
-//             e.preventDefault(); // Stop page from jumping
-//             servicesList.classList.toggle('show'); // Slide the list down
-//             link.classList.toggle('arrow-rotate'); // Optional: rotate arrow
-//             return; // Don't close the menu!
-//         }
-
-//         // For all other links, close the menu
-//         closeMenu();
-//     });
-// });
-
-// serviceBtn.addEventListener('click', (e) => {
-//     // Only run this logic if we are on mobile (less than 900px)
-//     if (window.innerWidth <= 900) {
-//         e.preventDefault(); // Stop the "#" link from jumping the page
-//         servicesList.classList.toggle('show');
-        
-//         // Optional: Rotate the arrow if you want to get fancy
-//         serviceBtn.classList.toggle('arrow-rotate');
-//     }
-// });
-
-// const faqItems = document.querySelectorAll('.faq-item');
-
-// faqItems.forEach(item => {
-//     const question = item.querySelector('.faq-question');
-    
-//     question.addEventListener('click', () => {
-//         // Optional: Close other open FAQ items
-//         faqItems.forEach(otherItem => {
-//             if (otherItem !== item) {
-//                 otherItem.classList.remove('active');
-//             }
-//         });
-
-//         // Toggle the clicked item
-//         item.classList.toggle('active');
-//     });
-// });

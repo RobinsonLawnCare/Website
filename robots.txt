@@ -1,6 +1,4 @@
-
 User-agent: *
 Allow: /
-Disallow: /pages/door-hanger
 
-Sitemap: https://robinsonlawncare.com/sitemap.xml
+Sitemap: https://www.robinsonlawncare.com/sitemap.xml

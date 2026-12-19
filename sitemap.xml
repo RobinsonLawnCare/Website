@@ -1,38 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://robinsonlawncare.com</loc>
-    <lastmod>2026-03-09</lastmod>
+    <loc>https://www.robinsonlawncare.com/</loc>
+    <lastmod>2026-12-19</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://robinsonlawncare.com/pages/fall-cleanup</loc>
-    <lastmod>2026-03-09</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <!-- <url>
-    <loc>https://robinsonlawncare.com/pages/about</loc>
-    <lastmod>2026-03-09</lastmod>
-    <priority>0.7</priority>
-  </url> -->
-  <url>
-    <loc>https://robinsonlawncare.com/pages/contact</loc>
-    <lastmod>2026-03-09</lastmod>
-    <priority>0.7</priority>
+    <loc>https://www.robinsonlawncare.com/pages/mowing.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://robinsonlawncare.com/pages/mowing</loc>
-    <lastmod>2026-03-09</lastmod>
-    <priority>0.7</priority>
+    <loc>https://www.robinsonlawncare.com/pages/fertilizing-weed-control.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://robinsonlawncare.com/pages/spring-jumpstart</loc>
-    <lastmod>2026-03-09</lastmod>
-    <priority>0.7</priority>
+    <loc>https://www.robinsonlawncare.com/pages/instant-quote.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://robinsonlawncare.com/pages/fertilizing-weed-control</loc>
-    <lastmod>2026-03-09</lastmod>
+    <loc>https://www.robinsonlawncare.com/pages/irrigation.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.robinsonlawncare.com/pages/landscape-maintenance.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.robinsonlawncare.com/pages/dethatching.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.robinsonlawncare.com/pages/leaf-cleanup.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.robinsonlawncare.com/pages/about.html</loc>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.7</priority>
   </url>
 </urlset>
