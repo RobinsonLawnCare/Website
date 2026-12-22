@@ -255,9 +255,9 @@
 
         <a href="/" class="logo-link" aria-label="Robinson Lawn Care Home">
             <div class="logo">
-                <span class="logo-top" data-text="Robinson">Robinson</span>
+                <span class="logo-top">Robinson</span>
                 <div class="logo-bottom-row">
-                    <span class="logo-bottom" data-text="Lawn Care">Lawn Care</span>
+                    <span class="logo-bottom">Lawn Care</span>
                 </div>
             </div>
         </a>
@@ -283,7 +283,7 @@
                 muted
                 loop
                 playsinline
-                poster="./assets/images/crew/7M5A7211.jpeg">
+                poster="./assets/portraits/hero-01.webp">
                 <source src="/assets/hero1.mp4" type="video/mp4">
             </video>
 
@@ -294,7 +294,7 @@
                     <span class="paladins-white">Your Lawn.</span><br>
                     <span class="paladins-green">Perfected.</span>
                 </p>
-                <h1 class="hero-eyebrow">Professional Lawn Care &amp; Mowing in Rexburg, ID</h1>
+                <h1 class="hero-eyebrow">Professional Lawn Care &amp; Mowing in Rexburg &amp; Rigby, ID</h1>
                 <div class="hero-cta-group">
                     <a href="#estimate" class="estimate-btn hero-btn">Get a Free Estimate</a>
                     <a href="#services" class="ghost-btn">Our Services</a>
@@ -343,7 +343,7 @@
         <section class="services-section" id="services" aria-labelledby="services-heading">
             <div class="services-container">
                 <div class="services-header reveal-on-scroll">
-                    <h2 id="services-heading" class="section-title" data-text="Our Services">Our Services</h2>
+                    <h2 id="services-heading" class="section-title">Our Services</h2>
                     <div class="divider"></div>
                     <p class="section-subtitle">Reliable, detail-oriented care to keep your Rexburg property looking sharp all season.</p>
                 </div>
@@ -401,7 +401,7 @@
                     <div class="difference-divider"></div>
 
                     <p class="difference-body">
-                        We care deeply about every customer we serve, and our number one goal is to take care of you and your property on an individual level.
+                        We care deeply about every customer we serve. Our number one goal is to take care of you and your property on an individual level.
                     </p>
 
                     <p class="difference-body">
@@ -521,13 +521,19 @@
         <!-- Estimate Request Form Section -->
         <section class="estimate-section" id="estimate" aria-labelledby="estimate-heading">
             <div class="estimate-container">
+                
                 <div class="estimate-header">
                     <h2 id="estimate-heading" class="form-title" data-text="Free Estimate">Free Estimate</h2>
                     <div class="divider"></div>
                     <p class="form-subtitle">Tell us about your yard and get a free estimate, tailored specifically to you.</p>
+                    <p class="form-instant-note">*Get your mowing, fertilizing, &amp; sprinkler pricing instantly*</p>
                 </div>
 
                 <form class="estimate-form" id="estimate-request-form">
+                    <input type="hidden" name="form_type" id="home-form-type" value="Homepage Estimate Request">
+                    <input type="hidden" name="estimated_sqft" id="home-est-sqft-input" value="">
+                    <input type="hidden" name="instant_estimate_summary" id="home-est-summary-input" value="Custom quote requested">
+
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="name" class="estimate-label">Full Name</label>
@@ -554,34 +560,131 @@
                         <legend class="estimate-label">Which services are you interested in? (Select all that apply)</legend>
                         <div class="services-checkbox-grid">
                             <label class="service-checkbox-card">
-                                <input type="checkbox" name="services" value="Weekly Mowing">
+                                <input type="checkbox" name="services" value="Weekly Mowing" id="cb-mowing">
                                 <span>Weekly Mowing</span>
                             </label>
 
                             <label class="service-checkbox-card">
-                                <input type="checkbox" name="services" value="Fertilizing &amp; Weed Control">
+                                <input type="checkbox" name="services" value="Fertilizing &amp; Weed Control" id="cb-fert">
                                 <span>Fertilizing &amp; Weed Control</span>
                             </label>
 
                             <label class="service-checkbox-card">
-                                <input type="checkbox" name="services" value="Spring / Fall Clean-up">
-                                <span>Spring / Fall Clean-up</span>
+                                <input type="checkbox" name="services" value="Property Cleanup" id="cb-cleanup">
+                                <span>Property Cleanup</span>
                             </label>
 
                             <label class="service-checkbox-card">
-                                <input type="checkbox" name="services" value="Sprinkler Maintenance &amp; Repair">
+                                <input type="checkbox" name="services" value="Sprinkler Maintenance &amp; Repair" id="cb-sprinklers">
                                 <span>Sprinkler Maintenance &amp; Repair</span>
                             </label>
                         </div>
                     </fieldset>
+
+                    <!-- CONDITIONAL PANEL 1: Lawn Size Slider (Matches FAQ & Instant Quote styling) -->
+                    <div class="fert-calculator hq-panel" id="hq-lawn-panel" hidden>
+                        <div class="fert-calc-header">
+                            <div class="fert-stat-box">
+                                <span class="fert-stat-label">Estimated Turf Area</span>
+                                <span class="fert-stat-value" id="hq-sqft-readout">7,500 sq. ft.</span>
+                            </div>
+                            <div class="fert-stat-box fert-stat-right" id="hq-quick-price-box">
+                                <span class="fert-stat-label" id="hq-quick-price-label">Instant Price</span>
+                                <span class="fert-stat-value fert-price" id="hq-quick-price-value">$45</span>
+                            </div>
+                        </div>
+
+                        <div id="hq-slider-wrap">
+                            <input
+                                type="range"
+                                id="hq-sqft-slider"
+                                class="fert-slider"
+                                min="4500"
+                                max="50000"
+                                step="500"
+                                value="7500"
+                                aria-label="Estimated lawn square footage"
+                            >
+                            <div class="fert-slider-labels">
+                                <span>7,500 sq. ft.</span>
+                                <span>&frac12; Acre (21,780)</span>
+                                <span>1+ Acre (50,000)</span>
+                            </div>
+                        </div>
+
+                        <div class="hq-inline-options">
+                            <label class="hq-mini-check" id="hq-fence-wrap" hidden>
+                                <input type="checkbox" id="hq-has-fence" name="has_fence" value="Yes">
+                                <span>Fenced yard (+10% mowing)</span>
+                            </label>
+
+                            <label class="hq-mini-check">
+                                <input type="checkbox" id="hq-unsure-sqft" name="measure_for_me" value="Yes">
+                                <span>I&rsquo;m not sure of my square footage &mdash; measure it for me</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- CONDITIONAL PANEL 2: Sprinklers (Shows only when Sprinklers is checked) -->
+                    <div class="fert-calculator hq-panel" id="hq-sprinkler-panel" hidden>
+                        <div class="fert-calc-header hq-sprinkler-header">
+                            <span class="fert-stat-label">Select Sprinkler Service(s)</span>
+                        </div>
+
+                        <div class="hq-sprinkler-grid">
+                            <label class="hq-sub-card">
+                                <input type="checkbox" name="sprinkler_services" value="Sprinkler Startup ($85)" data-price="85">
+                                <span class="hq-sub-info">
+                                    <strong>Sprinkler Startup</strong>
+                                    <small>Diagnosis &amp; minor adjustment</small>
+                                </span>
+                                <span class="hq-sub-price">$85</span>
+                            </label>
+
+                            <label class="hq-sub-card">
+                                <input type="checkbox" name="sprinkler_services" value="Sprinkler Winterization ($90)" data-price="90">
+                                <span class="hq-sub-info">
+                                    <strong>Sprinkler Winterization</strong>
+                                    <small>Shutoff &amp; blowout</small>
+                                </span>
+                                <span class="hq-sub-price">$90</span>
+                            </label>
+
+                            <label class="hq-sub-card">
+                                <input type="checkbox" name="sprinkler_services" value="Adjustment / Diagnosis ($50)" data-price="50">
+                                <span class="hq-sub-info">
+                                    <strong>Adjustment / Diagnosis</strong>
+                                    <small>Covers 1/2 hr on-site</small>
+                                </span>
+                                <span class="hq-sub-price">$50</span>
+                            </label>
+
+                            <label class="hq-sub-card">
+                                <input type="checkbox" name="sprinkler_services" value="Sprinkler Repair (Custom Quote)" data-price="quote">
+                                <span class="hq-sub-info">
+                                    <strong>Repair / Replacement</strong>
+                                    <small>Heads, valves, lines</small>
+                                </span>
+                                <span class="hq-sub-price hq-price-quote">Custom</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- LIVE ESTIMATE SUMMARY BAR -->
+                    <div class="hq-summary-bar" id="hq-summary-bar" aria-live="polite" hidden>
+                        <span class="hq-summary-label">Your Instant Estimate</span>
+                        <div class="hq-summary-lines" id="hq-summary-lines"></div>
+                    </div>
 
                     <div class="form-group">
                         <label for="service-details" class="estimate-label">Is there anything else you'd like us to know about your property?</label>
                         <textarea name="service-details" id="service-details" rows="4" placeholder="I have a terrace in my back yard which..."></textarea>
                     </div>
 
-                    <button type="submit" class="submit-btn">Get a Free Estimate</button>
+                    <button type="submit" class="submit-btn" id="home-submit-btn">Get a Free Estimate</button>
                 </form>
+
+
             </div>
         </section>
 
@@ -590,7 +693,7 @@
             <div class="faq-container reveal-on-scroll">
                 <div class="faq-header">
                     <!-- <span class="faq-eyebrow">Common Questions</span> -->
-                    <h2 id="faq-heading" class="faq-title" data-text="Frequently Asked Questions">Frequently Asked Questions</h2>
+                    <h2 id="faq-heading" class="faq-title">Frequently Asked Questions</h2>
                     <div class="divider"></div>
                 </div>
 
@@ -652,6 +755,10 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                <p style="margin-top: 14px;">
+                                    Want to calculate your exact yard? <a href="#estimate" class="process-inline-link">Get your instant mow price here.</a>
+                                </p>
+
                             </div>
                         </div>
                     </div>
@@ -696,6 +803,10 @@
                                         <span>1 Acre ($328)</span>
                                     </div>
                                 </div>
+                                <p style="margin-top: 14px;">
+                                    Want to calculate your exact yard? <a href="#estimate" class="process-inline-link">Get your instant fertilizing price here.</a>
+                                </p>
+
                             </div>
                         </div>
                     </div>
@@ -723,8 +834,8 @@
         <div class="footer-container">
             <div class="footer-col">
                 <div class="logo footer-logo">
-                    <span class="logo-top" data-text="Robinson">Robinson</span>
-                    <span class="logo-bottom" data-text="Lawn Care">Lawn Care</span>
+                    <span class="logo-top">Robinson</span>
+                    <span class="logo-bottom">Lawn Care</span>
                 </div>
                 <p class="footer-about">
                     Dedicated to perfecting lawns in Rexburg, Rigby, and Idaho Falls since day one. Quality service you can lean on.
@@ -740,7 +851,7 @@
             </div>
 
             <div class="footer-col">
-                <h3 class="footer-heading" data-text="Navigation">Navigation</h3>
+                <h3 class="footer-heading">Navigation</h3>
                 <ul class="footer-links">
                     <li><a href="/">Home</a></li>
                     <li><a href="#services">Services</a></li>
@@ -751,7 +862,7 @@
             </div>
 
             <div class="footer-col">
-                <h3 class="footer-heading" data-text="Contact">Contact</h3>
+                <h3 class="footer-heading">Contact</h3>
                 <ul class="footer-contact">
                     <li>Phone: <a href="tel:+12087106228">(208) 710-6228</a></li>
                     <li>Email: <a href="mailto:office@robinsonlawncare.com">office@robinsonlawncare.com</a></li>

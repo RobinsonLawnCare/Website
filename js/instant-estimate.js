@@ -156,7 +156,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { Accept: 'application/json' }
             });
 
-            if (!response.ok) throw new Error('Formspree error');
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('Formspree status:', response.status, errorData);
+                throw new Error(errorData.error || `HTTP ${response.status}`);
+            }
+
 
             // Personalize Step 2
             const firstName = leadData.name.split(' ')[0];
