@@ -77,29 +77,257 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 5. Formspree Submission
+    // 5. Homepage Form: Conditional Instant Quote, Exit Lead Capture & Formspree Submission
     const estimateForm = document.getElementById('estimate-request-form');
     if (estimateForm) {
+        const HOME_FORMSPREE = 'https://formspree.io/f/xlgwnngl';
+        const submitBtn = document.getElementById('home-submit-btn') || estimateForm.querySelector('.submit-btn');
+
+        const nameInput = document.getElementById('name');
+        const addressInput = document.getElementById('address');
+        const phoneInputEl = document.getElementById('phone-number');
+        const emailInput = document.getElementById('email');
+
+        const cbMowing = document.getElementById('cb-mowing');
+        const cbFert = document.getElementById('cb-fert');
+        const cbCleanup = document.getElementById('cb-cleanup');
+        const cbSprinklers = document.getElementById('cb-sprinklers');
+
+        const lawnPanel = document.getElementById('hq-lawn-panel');
+        const sprinklerPanel = document.getElementById('hq-sprinkler-panel');
+        const sliderWrap = document.getElementById('hq-slider-wrap');
+        const hqSlider = document.getElementById('hq-sqft-slider');
+        const hqReadout = document.getElementById('hq-sqft-readout');
+        const quickPriceLabel = document.getElementById('hq-quick-price-label');
+        const quickPriceValue = document.getElementById('hq-quick-price-value');
+        const fenceWrap = document.getElementById('hq-fence-wrap');
+        const fenceCheck = document.getElementById('hq-has-fence');
+        const unsureCheck = document.getElementById('hq-unsure-sqft');
+        const sprinklerChecks = sprinklerPanel ? sprinklerPanel.querySelectorAll('input[name="sprinkler_services"]') : [];
+
+        const summaryBar = document.getElementById('hq-summary-bar');
+        const summaryLines = document.getElementById('hq-summary-lines');
+        const hiddenFormType = document.getElementById('home-form-type');
+        const hiddenSqft = document.getElementById('home-est-sqft-input');
+        const hiddenSummary = document.getElementById('home-est-summary-input');
+
+        let isInstantEstimateActive = false;
+        let hasSelectedService = false;
+        let formSubmitted = false;
+        let abandonedLeadSent = false;
+
+        const calcMowing = (sqft, fenced) => {
+            const base = sqft <= 7500 ? 45 : 45 + Math.ceil((sqft - 7500) / 2500) * 5;
+            return fenced ? Math.round(base * 1.10) : base;
+        };
+
+        const calcFert = (sqft) => {
+            if (sqft <= 7500) return 65;
+            let price = 65;
+            if (sqft <= 15000) {
+                price += ((sqft - 7500) / 1000) * 10;
+            } else if (sqft <= 30000) {
+                price += 75 + ((sqft - 15000) / 1000) * 8;
+            } else {
+                price += 75 + 120 + ((sqft - 30000) / 1000) * 5;
+            }
+            return Math.round(price);
+        };
+
+        const updateHomeQuote = () => {
+            if (!cbMowing || !cbFert || !cbSprinklers) return;
+
+            const mowingOn = cbMowing.checked;
+            const fertOn = cbFert.checked;
+            const cleanupOn = cbCleanup && cbCleanup.checked;
+            const sprinklersOn = cbSprinklers.checked;
+            const unsure = unsureCheck.checked;
+
+            if (mowingOn || fertOn || cleanupOn || sprinklersOn) {
+                hasSelectedService = true;
+            }
+
+            // Show/hide conditional panels
+            lawnPanel.hidden = !(mowingOn || fertOn);
+            fenceWrap.hidden = !mowingOn;
+            sprinklerPanel.hidden = !sprinklersOn;
+            sliderWrap.style.opacity = unsure ? '0.4' : '1';
+            sliderWrap.style.pointerEvents = unsure ? 'none' : 'auto';
+
+            // Slider fill & readout
+            const sqft = parseInt(hqSlider.value, 10);
+            const pct = ((sqft - hqSlider.min) / (hqSlider.max - hqSlider.min)) * 100;
+            hqSlider.style.background = `linear-gradient(to right, #32a852 0%, #32a852 ${pct}%, #2e312f ${pct}%, #2e312f 100%)`;
+
+            hqReadout.textContent = unsure
+                ? 'We’ll measure it'
+                : sqft >= 43560 && sqft <= 44000
+                    ? '43,560 sq. ft. (1 Acre)'
+                    : `${sqft.toLocaleString()} sq. ft.`;
+
+            hiddenSqft.value = (mowingOn || fertOn)
+                ? (unsure ? 'Unsure — measure for me' : `${sqft.toLocaleString()} sq. ft.`)
+                : '';
+
+            // Update top-right quick price inside the slider card
+            const mowingPrice = calcMowing(sqft, fenceCheck.checked);
+            const fertPrice = calcFert(sqft);
+
+            if (unsure) {
+                quickPriceLabel.textContent = 'Estimated Price';
+                quickPriceValue.textContent = 'Custom';
+            } else if (mowingOn && fertOn) {
+                quickPriceLabel.textContent = 'Mow / Fert';
+                quickPriceValue.textContent = `$${mowingPrice} / $${fertPrice}`;
+            } else if (mowingOn) {
+                quickPriceLabel.textContent = 'Weekly Mowing';
+                quickPriceValue.textContent = `$${mowingPrice}/visit`;
+            } else if (fertOn) {
+                quickPriceLabel.textContent = 'Fertilization';
+                quickPriceValue.textContent = `$${fertPrice}/app`;
+            }
+
+            // Build summary lines
+            const htmlLines = [];
+            const textLines = [];
+
+            if (mowingOn) {
+                if (unsure) {
+                    htmlLines.push('<span>Weekly Mowing: <strong>Measured &amp; confirmed by our team</strong></span>');
+                    textLines.push('Weekly Mowing: Needs measurement');
+                } else {
+                    const note = fenceCheck.checked ? ' (incl. fenced yard)' : '';
+                    htmlLines.push(`<span>Weekly Mowing: <strong>$${mowingPrice} / visit</strong>${note}</span>`);
+                    textLines.push(`Weekly Mowing: $${mowingPrice}/visit${note}`);
+                }
+            }
+
+            if (fertOn) {
+                if (unsure) {
+                    htmlLines.push('<span>Fertilization &amp; Weed Control: <strong>Measured &amp; confirmed by our team</strong></span>');
+                    textLines.push('Fertilization: Needs measurement');
+                } else {
+                    htmlLines.push(`<span>Fertilization &amp; Weed Control: <strong>$${fertPrice} / application</strong></span>`);
+                    textLines.push(`Fertilization: $${fertPrice}/application`);
+                }
+            }
+
+            let hasPricedSprinkler = false;
+            if (sprinklersOn) {
+                let sprinklerTotal = 0;
+                let hasQuote = false;
+                let selectedCount = 0;
+
+                sprinklerChecks.forEach(cb => {
+                    if (!cb.checked) return;
+                    selectedCount++;
+                    if (cb.dataset.price === 'quote') {
+                        hasQuote = true;
+                    } else {
+                        sprinklerTotal += parseInt(cb.dataset.price, 10);
+                        hasPricedSprinkler = true;
+                    }
+                });
+
+                if (selectedCount > 0) {
+                    let display = '';
+                    if (sprinklerTotal > 0 && hasQuote) display = `$${sprinklerTotal} + Custom Repair Quote`;
+                    else if (sprinklerTotal > 0) display = `$${sprinklerTotal}`;
+                    else display = 'Custom Repair Quote';
+
+                    htmlLines.push(`<span>Sprinkler Service: <strong>${display}</strong></span>`);
+                    textLines.push(`Sprinkler Service: ${display}`);
+                }
+            }
+
+            if (cleanupOn && htmlLines.length > 0) {
+                htmlLines.push('<span>Property Cleanup: Please leave details of the cleanup below and we will get you a quote!');
+                textLines.push('Property Cleanup: Please leave details of the cleanup below and we will get you a quote!');
+            }
+
+            summaryBar.hidden = htmlLines.length === 0;
+            summaryLines.innerHTML = htmlLines.join('');
+            hiddenSummary.value = textLines.length > 0 ? textLines.join(' | ') : 'Custom quote requested';
+
+            // Switch button text if an instant-estimate service is selected
+            isInstantEstimateActive = mowingOn || fertOn || sprinklersOn;
+            submitBtn.textContent = isInstantEstimateActive ? 'Accept My Estimate' : 'Get a Free Estimate';
+            if (hiddenFormType) {
+                hiddenFormType.value = isInstantEstimateActive
+                    ? 'Homepage Instant Estimate - Accepted'
+                    : 'Homepage Estimate Request';
+            }
+        };
+
+        if (cbMowing && cbFert && cbSprinklers) {
+            [cbMowing, cbFert, cbCleanup, cbSprinklers, fenceCheck, unsureCheck, ...sprinklerChecks]
+                .filter(Boolean)
+                .forEach(el => el.addEventListener('change', updateHomeQuote));
+            hqSlider.addEventListener('input', updateHomeQuote);
+            updateHomeQuote();
+        }
+
+        // Option 1: Send abandoned lead on page exit if 4 contact fields are valid & a service was clicked
+        const sendAbandonedLead = () => {
+            if (formSubmitted || abandonedLeadSent || !hasSelectedService) return;
+
+            const contactInputs = [nameInput, addressInput, phoneInputEl, emailInput];
+            const allContactValid = contactInputs.every(el => el && el.value.trim() !== '' && el.checkValidity());
+            if (!allContactValid) return;
+
+            abandonedLeadSent = true;
+
+            const params = new URLSearchParams();
+            params.append('form_type', 'Homepage Form - Abandoned Lead (Exited Before Submit)');
+            params.append('_subject', `Abandoned Homepage Lead: ${nameInput.value.trim()}`);
+            params.append('name', nameInput.value.trim());
+            params.append('address', addressInput.value.trim());
+            params.append('phone', phoneInputEl.value.trim());
+            params.append('email', emailInput.value.trim());
+            params.append('estimated_sqft', hiddenSqft ? hiddenSqft.value : '');
+            params.append('instant_estimate_summary', hiddenSummary ? hiddenSummary.value : '');
+
+            fetch(HOME_FORMSPREE, {
+                method: 'POST',
+                body: params,
+                headers: { Accept: 'application/json' },
+                keepalive: true
+            }).catch(() => {});
+        };
+
+        window.addEventListener('pagehide', sendAbandonedLead);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') sendAbandonedLead();
+        });
+
+        // Normal form submission
         estimateForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const submitBtn = estimateForm.querySelector('.submit-btn');
             const originalBtnText = submitBtn.textContent;
+            const accepted = isInstantEstimateActive;
 
-            submitBtn.textContent = 'Sending...';
+            submitBtn.textContent = accepted ? 'Locking in your estimate...' : 'Sending...';
             submitBtn.disabled = true;
 
             try {
-                const response = await fetch('https://formspree.io/f/xlgwnngl', {
+                const response = await fetch(HOME_FORMSPREE, {
                     method: 'POST',
                     body: new FormData(estimateForm),
                     headers: { Accept: 'application/json' }
                 });
 
                 if (response.ok) {
+                    formSubmitted = true; // Prevents abandoned-lead trigger
+
+                    const heading = accepted ? 'Estimate Accepted!' : 'Request Received!';
+                    const message = accepted
+                        ? 'Thanks for accepting your instant estimate! We’ll quickly verify your property details on our end and reach out shortly to confirm your official quote and get you on the schedule.'
+                        : 'Thanks for reaching out! We’ll review your yard details and get back to you with an estimate shortly.';
+
                     estimateForm.innerHTML = `
                         <div style="text-align: center; padding: 40px 20px; border: 2px solid #32a852; border-radius: 12px; background: #0e110f;">
-                            <h3 style="color: #32a852; font-family: 'paladins-outline', sans-serif; font-size: 28px; margin-bottom: 12px;">Request Received!</h3>
-                            <p style="color: #e9e9e9; font-size: 18px; line-height: 1.5;">Thanks for reaching out! We'll review your yard details and get back to you with an estimate shortly.</p>
+                            <h3 style="color: #32a852; font-family: 'paladins-outline', sans-serif; font-size: 28px; margin-bottom: 12px;">${heading}</h3>
+                            <p style="color: #e9e9e9; font-size: 18px; line-height: 1.5;">${message}</p>
                         </div>
                     `;
                 } else {
@@ -481,6 +709,8 @@ document.addEventListener('DOMContentLoaded', () => {
         range.addEventListener('input', updatePosition);
         updatePosition();
     });
+
+    
 
 
 

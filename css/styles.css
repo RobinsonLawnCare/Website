@@ -3595,6 +3595,166 @@ a {
 
 
 
+/* =========================================
+   HOMEPAGE FORM: CONDITIONAL INSTANT QUOTE
+   ========================================= */
+.hq-panel {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.hq-panel[hidden],
+.hq-summary-bar[hidden],
+.hq-mini-check[hidden] {
+    display: none;
+}
+
+.hq-sprinkler-header {
+    margin-bottom: 2px;
+}
+
+.hq-inline-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-top: 4px;
+}
+
+.hq-mini-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14.5px;
+    color: var(--off-white);
+    cursor: pointer;
+    user-select: none;
+}
+
+.hq-mini-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--green);
+    cursor: pointer;
+}
+
+.hq-sprinkler-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.hq-sub-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.hq-sub-card:hover,
+.hq-sub-card:has(input:checked) {
+    border-color: var(--green);
+}
+
+.hq-sub-card input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--green);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.hq-sub-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.hq-sub-info strong {
+    font-size: 15px;
+    color: var(--white);
+}
+
+.hq-sub-info small {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.hq-sub-price {
+    margin-left: auto;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--green);
+    white-space: nowrap;
+}
+
+.hq-price-quote {
+    font-size: 14px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.hq-summary-bar {
+    background-color: rgba(50, 168, 82, 0.08);
+    border: 1.5px solid var(--green);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.hq-summary-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--green);
+}
+
+.hq-summary-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 16px;
+    color: var(--white);
+}
+
+.hq-summary-lines strong {
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.4px;
+}
+
+@media (max-width: 720px) {
+    .hq-sprinkler-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+.form-instant-note {
+    color: var(--green);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    margin-top: 8px;
+}
 
 
 
