@@ -548,8 +548,10 @@ a {
 }
 
 .section-title {
-    font-family: 'paladins-outline', sans-serif;
-    font-size: clamp(26px, 3.2vw, 44px);
+    /* font-family: 'paladins-outline', sans-serif; */
+    font-family: 'rajdhani';
+    font-size: clamp(30px, 4vw, 60px);
+    font-style: italic;
     line-height: 1.1;
     color: var(--green);
     letter-spacing: 2px;
@@ -1001,6 +1003,7 @@ a {
     position: relative;
     display: flex;
     align-items: center;
+    padding: 0 52px; /* Creates a dedicated gutter for the arrows on desktop */
 }
 
 .reviews-viewport {
@@ -1108,14 +1111,43 @@ a {
 }
 
 .reviews-prev {
-    left: -18px;
+    left: -10px;
 }
 
 .reviews-next {
-    right: -18px;
+    right: 10px;
 }
 
 @media (max-width: 900px) {
+    .reviews-carousel-wrapper {
+        padding: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-content: space-between;
+        gap: 20px 16px;
+    }
+
+    .reviews-viewport {
+        order: 1;
+        flex: 0 0 100%;
+    }
+
+    .reviews-arrow {
+        position: static;
+        transform: none;
+        width: 44px;
+        height: 44px;
+        margin: 0 30px;
+    }
+
+    .reviews-prev {
+        order: 2;
+    }
+
+    .reviews-next {
+        order: 3;
+    }
+
     .reviews-track {
         gap: 28px;
     }
@@ -1123,16 +1155,7 @@ a {
     .review-item {
         flex: 0 0 100%;
     }
-
-    .reviews-prev {
-        left: -12px;
-    }
-
-    .reviews-next {
-        right: -12px;
-    }
 }
-
 /* =========================================
    ESTIMATE REQUEST FORM SECTION
    ========================================= */
@@ -1160,9 +1183,11 @@ a {
 }
 
 .form-title {
-    font-family: 'paladins-outline', sans-serif;
-    font-size: clamp(20px, 3vw, 40px);
-    line-height: 1.1;
+    /* font-family: 'paladins-outline', sans-serif; */
+    font-family: 'rajdhani';
+    font-size: clamp(20px, 3.7vw, 60px);
+    font-style: italic;
+    line-height: 1;
     color: var(--green);
     letter-spacing: 2px;
     position: relative;
@@ -1331,8 +1356,10 @@ a {
 }
 
 .faq-title {
-    font-family: 'paladins-outline', sans-serif;
-    font-size: clamp(24px, 3vw, 40px);
+    /* font-family: 'paladins-outline', sans-serif; */
+    font-family: 'rajdhani';
+    font-size: clamp(24px, 5vw, 55px);
+    font-style: italic;
     line-height: 1.15;
     color: var(--white);
     letter-spacing: 1.8px;
@@ -3757,7 +3784,17 @@ a {
 }
 
 
-
+@media (max-width: 930px) {
+    .section-title {
+        font-size: clamp(30px, 7vw, 40px);
+    }
+    .form-title {
+        font-size: clamp(32px, 7vw, 40px);
+    }
+    .faq-title {
+        font-size: clamp(32px, 7vw, 40px);
+    }
+}
 
 
 
