@@ -3786,7 +3786,7 @@ a {
 
 @media (max-width: 930px) {
     .section-title {
-        font-size: clamp(30px, 7vw, 40px);
+        font-size: clamp(32px, 7vw, 40px);
     }
     .form-title {
         font-size: clamp(32px, 7vw, 40px);
